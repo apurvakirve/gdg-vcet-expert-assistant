@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -10,7 +11,16 @@ import {
     MessageSquare,
     Settings,
     Sparkles,
+    Menu,
 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import {
+    Sheet,
+    SheetContent,
+    SheetHeader,
+    SheetTitle,
+    SheetTrigger,
+} from "@/components/ui/sheet";
 
 const navItems = [
     { href: "/", label: "Dashboard", icon: LayoutDashboard },
@@ -21,8 +31,41 @@ const navItems = [
     { href: "/settings", label: "Settings", icon: Settings },
 ];
 
+function NavLinks({
+    pathname,
+    onNavigate,
+}: {
+    pathname: string;
+    onNavigate?: () => void;
+}) {
+    return (
+        <nav className="flex flex-col gap-1">
+            {navItems.map((item) => {
+                const Icon = item.icon;
+                const active = pathname === item.href;
+                return (
+                    <Link
+                        key={item.href}
+                        href={item.href}
+                        onClick={onNavigate}
+                        className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+                            active
+                                ? "bg-blue-50 text-blue-700"
+                                : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+                        }`}
+                    >
+                        <Icon className="h-4 w-4" />
+                        {item.label}
+                    </Link>
+                );
+            })}
+        </nav>
+    );
+}
+
 export function AppShell({ children }: { children: React.ReactNode }) {
     const pathname = usePathname();
+    const [mobileOpen, setMobileOpen] = useState(false);
 
     return (
         <div className="min-h-screen flex bg-slate-50 text-slate-900">
@@ -31,32 +74,45 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     <Sparkles className="h-5 w-5 text-blue-600" />
                     <span className="font-bold text-lg tracking-tight">Expert Assistant</span>
                 </div>
-                <nav className="flex flex-col gap-1">
-                    {navItems.map((item) => {
-                        const Icon = item.icon;
-                        const active = pathname === item.href;
-                        return (
-                            <Link
-                                key={item.href}
-                                href={item.href}
-                                className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${active
-                                        ? "bg-blue-50 text-blue-700"
-                                        : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
-                                    }`}
-                            >
-                                <Icon className="h-4 w-4" />
-                                {item.label}
-                            </Link>
-                        );
-                    })}
-                </nav>
+                <NavLinks pathname={pathname} />
             </aside>
             <div className="flex-1 flex flex-col min-w-0">
-                <header className="h-14 border-b bg-white px-4 md:px-8 flex items-center justify-between">
-                    <span className="font-semibold text-sm text-slate-600">
-                        Personal Workspace · Zero to Hero
-                    </span>
-                    <Link href="/auth" className="text-sm font-medium text-blue-600 hover:underline">
+                <header className="h-14 border-b bg-white px-4 md:px-8 flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 min-w-0">
+                        <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
+                            <SheetTrigger
+                                render={
+                                    <Button
+                                        variant="ghost"
+                                        size="icon"
+                                        className="md:hidden shrink-0"
+                                        aria-label="Open navigation menu"
+                                    />
+                                }
+                            >
+                                <Menu className="h-5 w-5" />
+                            </SheetTrigger>
+                            <SheetContent side="left" className="w-64 bg-white p-4">
+                                <SheetHeader className="p-0 px-2 py-3 pr-8 mb-2">
+                                    <SheetTitle className="flex items-center gap-2 text-lg font-bold tracking-tight">
+                                        <Sparkles className="h-5 w-5 text-blue-600" />
+                                        <span>Expert Assistant</span>
+                                    </SheetTitle>
+                                </SheetHeader>
+                                <NavLinks
+                                    pathname={pathname}
+                                    onNavigate={() => setMobileOpen(false)}
+                                />
+                            </SheetContent>
+                        </Sheet>
+                        <span className="font-semibold text-sm text-slate-600 truncate">
+                            Personal Workspace · Zero to Hero
+                        </span>
+                    </div>
+                    <Link
+                        href="/auth"
+                        className="text-sm font-medium text-blue-600 hover:underline shrink-0"
+                    >
                         Account
                     </Link>
                 </header>
